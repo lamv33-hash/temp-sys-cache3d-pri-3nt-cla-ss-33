@@ -194,4 +194,42 @@ function rMaint(){return`<div class="g">${S.printers.map((p,i)=>`<div class="c">
 function render(){if(tab==='Notifications')S.seen=Date.now();$('#nav').innerHTML=TABS.map(t=>`<button class="${t===tab?'on':''}" onclick="tab='${t}';render()">${t}${t==='Notifications'?'<span id="nb" class="b Error" style="display:none;margin-left:6px"></span>':''}</button>`).join('');
 $('#m').innerHTML={Fleet:rFleet,Queue:rQueue,Filament:rFil,History:rHist,Maintenance:rMaint,Notifications:rNotif,Projects:rProj,Library:rLib,Pricing:rPrice}[tab]();document.querySelectorAll('canvas[data-p]').forEach(c=>cam(c,S.printers[c.dataset.p]));head()}
 render();setInterval(tick,1000);setInterval(()=>save(1),10000);initSync();
-</script></body></html>
+</script>
+  <script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD5ncMj3p1g8lUctZIlu4k5sVLq7C9ysYg",
+    authDomain: "firebaseapp.com",
+    projectId: "d-print-hub-for-personal-use",
+    storageBucket: "d-print-hub-for-personal-use.firebasestorage.app",
+    messagingSenderId: "425230756509",
+    appId: "1:425230756509:web:92371332d096f5fdc50274",
+    measurementId: "G-SJQVCWZZDE"
+  };
+
+  // Initialize Firebase & Cloud Firestore
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const saveRef = doc(db, "3dPrintHub", "userState");
+
+  // Call window.saveToCloud(yourData) whenever you make a change
+  window.saveToCloud = async function(dataObject) {
+    try {
+      await setDoc(saveRef, dataObject);
+      console.log("Synced to Firebase!");
+    } catch (error) {
+      console.error("Error saving to Firebase:", error);
+    }
+  };
+
+  // Automatically loads your saved state & updates live across all devices
+  onSnapshot(saveRef, (docSnap) => {
+    if (docSnap.exists()) {
+      const savedData = docSnap.data();
+      console.log("Loaded from Firebase:", savedData);
+      // Connect this to your app's variables/UI below!
+    }
+  });
+</script> </body> </html>
